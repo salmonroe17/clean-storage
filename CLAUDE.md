@@ -8,12 +8,13 @@ A native Mac app (Swift, SwiftUI) that shows what fills a folder and moves safe-
 - `Sources/App`: the window. Colours and shared controls are in `Theme.swift`.
 - `Tests/main.swift`: a plain test program that works in a temporary folder.
 - `Resources`: `Info.plist`, the Phosphor icon fonts and the app icon, which `swift Resources/make-icon.swift` redraws.
+- `docs/images`: the README's screenshots and icons. The repo is public, so take screenshots only on a made-up disk.
 
 ## Run and check
 
 - `./test.sh` runs the checks. `./build.sh` makes `build/Clean Storage.app`.
 - After each change: run both, then look at the screens you touched.
-- The copy in use is `/Applications/Clean Storage.app`. After a checked build, show the new one in Finder and ask the user to replace it: deleting from Applications is blocked for Claude.
+- The copy in use is `/Applications/Clean Storage.app`. After a checked build, give the user `./install.sh` to run themselves. Claude never runs it on Applications: deleting there is blocked for Claude, and the script isn't a way around that.
 - Try cleanup on a made-up disk, never the real one. Its home is `Users/me`, which needs its own `.Trash` folder:
   `open -n --env CLEAN_STORAGE_DISK=/path/to/fake-disk "build/Clean Storage.app"`
 

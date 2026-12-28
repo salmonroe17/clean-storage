@@ -1,26 +1,122 @@
 # Clean Storage
 
-A native Mac app that shows what fills your disk and helps you move things you don't need to the Trash.
+**Mac almost full again? Not sure what's taking the space, or what's okay to delete?**
 
-- **Home** shows everything that makes up your storage.
-- **Explore** lets you look inside any folder on a wheel, and move single items to the Trash.
-- **Clean up** lists caches, developer leftovers, old downloads and very large files.
-- Everything is labelled **Safe**, **Check first** or **Not safe**, and you can mark things as not safe yourself.
+Clean Storage is a small Mac app that shows everything filling your disk, tells you what's
+safe to remove, and moves what you pick to the Trash. It never deletes anything itself.
 
-It never deletes anything. Items only go to the Trash, after you review them.
+![Clean Storage's Home screen: 412 GB used, split into pictures and movies, app data, documents, applications and more, each with its size](docs/images/home.png)
 
-## Build it
+## <img src="docs/images/icons/storage.svg" width="32" align="absmiddle" alt=""> See everything on your Mac
 
-Needs a Mac with Apple silicon, macOS 15 or later, and the Xcode command line tools (`xcode-select --install`).
+Home adds up your whole disk, so nothing is left as a mystery. Every part has a name, a
+size and a line that says what it is.
+
+- **It all adds up:** the parts come to the space macOS says is in use.
+- **Open any part** to see its biggest folders, then jump straight into one.
+- **One scan covers it all.** After that, moving between folders is instant.
+
+## <img src="docs/images/icons/explore.svg" width="32" align="absmiddle" alt=""> Look inside any folder
+
+Explore draws a folder as a wheel. The bigger the slice, the more space it takes, and each
+ring out goes one folder deeper.
+
+![The Applications folder as a wheel, beside a list of apps with their sizes and labels](docs/images/explore.png)
+
+- **Click a slice or a row** to go inside it, and use the back arrow to come out again.
+- **Use the bin on a row** to move one thing to the Trash as soon as you find it. Things that
+  aren't safe to remove don't have one.
+- **It says what things are,** and what happens if you remove them.
+
+![Inside a game's folder, with a Move to Trash button under its description](docs/images/inside.png)
+
+## <img src="docs/images/icons/cleanup.svg" width="32" align="absmiddle" alt=""> Clear the clutter quickly
+
+Clean up gathers the things worth clearing into one list, biggest first, with a note on
+what each one is and whether it comes back.
+
+![Clean up, with four app caches ticked and 29.2 GB ready to review](docs/images/cleanup.png)
+
+- **App caches:** copies that apps like Chrome, Spotify and Adobe make again on their own.
+- **Developer leftovers:** Xcode build files, npm and Gradle caches, simulators, and
+  packages in projects you haven't touched for 3 months.
+- **Old downloads:** anything in Downloads you haven't touched for 3 months.
+- **Very large files:** your own files over 500 MB.
+- **Nothing starts ticked.** "Tick all safe" only ticks the ones marked Safe.
+
+## <img src="docs/images/icons/labels.svg" width="32" align="absmiddle" alt=""> Know what's okay to delete
+
+Everything has one of three labels, so you don't have to guess.
+
+![Clean up showing all three labels: Adobe is Safe, iPhone simulators are Check first, and Spotify is marked Not safe](docs/images/labels.png)
+
+- **Safe:** it comes back on its own when it's needed.
+- **Check first:** it may be yours, or you may still need it. Have a look before you remove it.
+- **Not safe:** your Mac, an app or your own work depends on it. The app won't remove it.
+- **You have the last word.** Mark anything as Not safe yourself, and it stays put, along
+  with any folder that holds it.
+
+## <img src="docs/images/icons/trash.svg" width="32" align="absmiddle" alt=""> Nothing is ever deleted
+
+Before anything moves, you see the full list and the total. Then it goes to the Trash, where
+you can put it back until you empty it.
+
+![The review dialog: Move 27.6 GB to the Trash? It lists each item, with a warning beside the one to check first](docs/images/review.png)
+
+- Each item is checked again just before it moves. If it changed since the scan, it stays.
+- If an app is open, its files wait until you quit it.
+- The space comes back when you empty the Trash.
+
+## One click away
+
+| Button | What it's for | How it helps |
+| :-: | --- | --- |
+| <img src="docs/images/icons/trash.svg" width="40" alt=""> | **Move to Trash** | Moves the thing you're looking at, after you review it. |
+| <img src="docs/images/icons/mark.svg" width="40" alt=""> | **Mark as not safe** | Protects a file or folder. Press it again to undo. |
+| <img src="docs/images/icons/finder.svg" width="40" alt=""> | **Show in Finder** | Opens the real folder, so you can check what's inside. |
+| <img src="docs/images/icons/rescan.svg" width="40" alt=""> | **Scan again** | Measures your Mac again after things have changed. |
+| <img src="docs/images/icons/folder.svg" width="40" alt=""> | **Choose folder** | Looks at any folder you pick, beyond the ones in the sidebar. |
+
+## Installing
+
+There's no download yet, so you build it on your own Mac. You need an Apple chip,
+macOS 15 or later, and Apple's command line tools (`xcode-select --install`). Get the code:
 
 ```bash
-./test.sh
+git clone https://github.com/salmonroe17/clean-storage.git
+cd clean-storage
 ```
+
+Then build it, put it in Applications and open it:
 
 ```bash
-./build.sh
+./install.sh
 ```
 
-The app is made at `build/Clean Storage.app`. It is signed for your own Mac only. To let it measure every folder, turn it on under System Settings → Privacy & Security → Full Disk Access.
+To let it measure every folder, turn on Clean Storage in System Settings > Privacy & Security >
+Full Disk Access, then reopen it. It works without this, but some folders stay hidden and
+count as System data.
+
+## Good to know
+
+- **System data** is what's left over: memory files, updates, snapshots and folders macOS
+  keeps hidden.
+- Clean up only looks in your home folder. Explore can go anywhere on the disk.
+- Nothing leaves your Mac. The app has no account and never goes online.
+- Files that are only in iCloud take no space here, and scanning never downloads them.
+- Some apps in Applications need your password to remove. If macOS says no, move them to the
+  Trash in Finder.
+- After you install a new version, you may need to turn Full Disk Access off and on again.
+- The screenshots here use a made-up disk, not a real person's files.
+
+## Changing the code
+
+`./test.sh` runs the checks and `./build.sh` makes `build/Clean Storage.app`. After you change
+something, run both, then `./install.sh` to use the new version.
+
+## Uninstall
+
+Move Clean Storage from Applications to the Trash. To clear its settings and your Not safe
+marks too, delete `~/Library/Preferences/ca.dezc.cleanstorage.plist`.
 
 Icons are from [Phosphor](https://phosphoricons.com) (MIT).
