@@ -15,6 +15,7 @@ A native Mac app (Swift, SwiftUI) that shows what fills a folder and moves safe-
 - `./test.sh` runs the checks. `./build.sh` makes `build/Clean Storage.app`.
 - After each change: run both, then look at the screens you touched.
 - The copy in use is `/Applications/Clean Storage.app`. After a checked build, give the user `./install.sh` to run themselves. Claude never runs it on Applications: deleting there is blocked for Claude, and the script isn't a way around that.
+- To release, when the user asks: raise the version in `Resources/Info.plist`, test, build, commit and push. Then zip with `ditto -c -k --norsrc --noextattr --keepParent "build/Clean Storage.app" build/Clean-Storage-Mac.zip` and attach it to a new GitHub release `vX.Y.Z`. The README's button needs exactly that file name.
 - Try cleanup on a made-up disk, never the real one. Its home is `Users/me`, which needs its own `.Trash` folder:
   `open -n --env CLEAN_STORAGE_DISK=/path/to/fake-disk "build/Clean Storage.app"`
 

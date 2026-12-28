@@ -5,6 +5,8 @@
 Clean Storage is a small Mac app that shows everything filling your disk, tells you what's
 safe to remove, and moves what you pick to the Trash. It never deletes anything itself.
 
+[![Download for Mac](https://img.shields.io/github/v/release/salmonroe17/clean-storage?style=for-the-badge&label=Download%20for%20Mac&color=ff8259&cacheSeconds=300)](https://github.com/salmonroe17/clean-storage/releases/latest/download/Clean-Storage-Mac.zip)
+
 ![Clean Storage's Home screen: 412 GB used, split into pictures and movies, app data, documents, applications and more, each with its size](docs/images/home.png)
 
 ## <img src="docs/images/icons/storage.svg" width="32" align="absmiddle" alt=""> See everything on your Mac
@@ -79,19 +81,12 @@ you can put it back until you empty it.
 
 ## Installing
 
-There's no download yet, so you build it on your own Mac. You need an Apple chip,
-macOS 15 or later, and Apple's command line tools (`xcode-select --install`). Get the code:
+You need a Mac with an Apple chip and macOS 15 or later. Open the zip and move Clean Storage
+to your Applications folder. The first time, macOS says it can't check the app. Open
+System Settings > Privacy & Security, scroll down and choose **Open Anyway**.
 
-```bash
-git clone https://github.com/salmonroe17/clean-storage.git
-cd clean-storage
-```
-
-Then build it, put it in Applications and open it:
-
-```bash
-./install.sh
-```
+This warning appears because Clean Storage isn't signed with a paid developer certificate.
+To update, quit the app and replace it with the new download. Your settings are kept.
 
 To let it measure every folder, turn on Clean Storage in System Settings > Privacy & Security >
 Full Disk Access, then reopen it. It works without this, but some folders stay hidden and
@@ -109,10 +104,17 @@ count as System data.
 - After you install a new version, you may need to turn Full Disk Access off and on again.
 - The screenshots here use a made-up disk, not a real person's files.
 
-## Changing the code
+## Build it yourself
 
-`./test.sh` runs the checks and `./build.sh` makes `build/Clean Storage.app`. After you change
-something, run both, then `./install.sh` to use the new version.
+Install Apple's command line tools (`xcode-select --install`), then get the code:
+
+```bash
+git clone https://github.com/salmonroe17/clean-storage.git
+cd clean-storage
+```
+
+Run `./install.sh`, which builds the app, puts it in Applications and opens it. If you change
+the code, run `./test.sh` and `./build.sh` first, then `./install.sh` again.
 
 ## Uninstall
 
