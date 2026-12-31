@@ -10,6 +10,7 @@ enum Icon: String {
     case folder = "\u{e24a}"
     case folderOpen = "\u{e256}"
     case file = "\u{e230}"
+    case arrowCircleUp = "\u{e030}"
     case arrowClockwise = "\u{e036}"
     case check = "\u{e182}"
     case caretLeft = "\u{e138}"

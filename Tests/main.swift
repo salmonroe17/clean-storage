@@ -208,6 +208,67 @@ let inner = slices.filter { $0.ring == 0 }
 check(abs(inner.last!.end - 1) < 0.001 && inner.first!.start == 0, "the first ring fills the circle")
 check(Sunburst.hit(slices, ring: 0, turn: 0.01)?.node === result.root.children.first, "the biggest folder starts at the top")
 
+print("Updates")
+func reply(tag: String = "v1.2.0", name: String = "Clean-Storage-Mac.zip", url: String = Release.downloads + "v1.2.0/Clean-Storage-Mac.zip", digest: String = "sha256:" + String(repeating: "a", count: 64)) -> Data {
+    Data(#"{"tag_name":"\#(tag)","assets":[{"name":"\#(name)","browser_download_url":"\#(url)","digest":"\#(digest)"}]}"#.utf8)
+}
+let found = Release(json: reply())!
+check(found.version == "1.2.0" && found.isNewer(than: "1.1.9") && found.isNewer(than: "0.1"), "a newer version is noticed")
+check(!found.isNewer(than: "1.2.0") && !found.isNewer(than: "1.2") && !found.isNewer(than: "1.10.0") && !found.isNewer(than: "2"), "the same or an older one isn't offered")
+check(Release(json: reply(url: "https://example.com/Clean-Storage-Mac.zip")) == nil && Release(json: reply(url: Release.downloads + "../../../x/y.zip")) == nil, "a download from anywhere else is refused")
+check(Release(json: reply(digest: "")) == nil && Release(json: reply(name: "Other.zip")) == nil && Release(json: reply(tag: "beta")) == nil && Release(json: Data()) == nil, "an incomplete release is refused")
+
+func shell(_ command: String) -> String {
+    let process = Process(), pipe = Pipe()
+    process.executableURL = URL(fileURLWithPath: "/bin/zsh")
+    process.arguments = ["-c", command]
+    process.standardOutput = pipe
+    process.standardError = pipe
+    try! process.run()
+    let output = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+    process.waitUntilExit()
+    return output.trimmingCharacters(in: .whitespacesAndNewlines)
+}
+/// A tiny signed app, so nothing real is replaced.
+func makeApp(_ folder: String, _ version: String, id: String = "test.clean", sign: Bool = true) throws -> URL {
+    let app = "\(base)/\(folder)/Clean Storage.app"
+    try files.createDirectory(atPath: app + "/Contents/MacOS", withIntermediateDirectories: true)
+    try files.copyItem(atPath: "/usr/bin/true", toPath: app + "/Contents/MacOS/x")
+    let info = ["CFBundleIdentifier": id, "CFBundleShortVersionString": version, "CFBundleExecutable": "x", "CFBundlePackageType": "APPL"]
+    try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0).write(to: URL(fileURLWithPath: app + "/Contents/Info.plist"))
+    if sign { _ = shell("codesign --force --sign - '\(app)'") }
+    return URL(fileURLWithPath: app)
+}
+func pack(_ app: URL) -> (URL, Release) {
+    let zip = app.deletingLastPathComponent().path + "/Clean-Storage-Mac.zip"
+    _ = shell("ditto -c -k --norsrc --keepParent '\(app.path)' '\(zip)'")
+    return (URL(fileURLWithPath: zip), Release(json: reply(digest: "sha256:" + shell("shasum -a 256 '\(zip)' | cut -c1-64")))!)
+}
+func installed(_ app: URL) -> String { shell("plutil -extract CFBundleShortVersionString raw '\(app.path)/Contents/Info.plist'") }
+var installer = UpdateInstaller()
+installer.moveToTrash = { let to = URL(fileURLWithPath: trash + "/" + UUID().uuidString + ".app"); try files.moveItem(at: $0, to: to); return to }
+let mine = try makeApp("installed", "1.1.0")
+let (goodZip, good) = pack(try makeApp("good", "1.2.0"))
+let refused = [
+    ("a download that doesn't match its fingerprint", (goodZip, found)),
+    ("another app", pack(try makeApp("other-app", "1.2.0", id: "test.other"))),
+    ("a different version than promised", pack(try makeApp("wrong", "1.3.0"))),
+    ("an app without a signature", pack(try makeApp("unsigned", "1.2.0", sign: false))),
+]
+for (what, (zip, release)) in refused {
+    let worked = (try? installer.install(zip, release, over: mine)) != nil
+    check(!worked && installed(mine) == "1.1.0", "\(what) is refused, and the app stays")
+}
+var clumsy = installer
+clumsy.moveToTrash = { let to = try installer.moveToTrash($0); try files.createDirectory(at: $0, withIntermediateDirectories: false); try Data().write(to: $0.appendingPathComponent("in-the-way")); return to }
+check((try? clumsy.install(goodZip, good, over: mine)) == nil, "a swap that can't finish says so")
+try files.removeItem(at: mine)
+_ = try makeApp("installed", "1.1.0")
+let inTrash = try files.contentsOfDirectory(atPath: trash).count
+try installer.install(goodZip, good, over: mine)
+check(installed(mine) == "1.2.0" && shell("codesign --verify --strict '\(mine.path)'").isEmpty, "a good update takes the app's place")
+check(try files.contentsOfDirectory(atPath: trash).count == inTrash + 1, "and the old version is in the Trash")
+
 print(failures == 0 ? "\nAll passed" : "\n\(failures) failed")
 try? files.removeItem(atPath: base)
 exit(failures == 0 ? 0 : 1)

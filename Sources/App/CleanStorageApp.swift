@@ -3,11 +3,13 @@ import SwiftUI
 @main
 struct CleanStorageApp: App {
     @StateObject private var model = AppModel()
+    @StateObject private var updater = Updater()
 
     var body: some Scene {
         Window("Clean Storage", id: "main") {
             RootView()
                 .environmentObject(model)
+                .environmentObject(updater)
                 .frame(minWidth: 880, minHeight: 600)
         }
         .windowStyle(.hiddenTitleBar)
@@ -17,6 +19,7 @@ struct CleanStorageApp: App {
 
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var updater: Updater
 
     var body: some View {
         HStack(spacing: 0) {
@@ -29,10 +32,11 @@ struct RootView: View {
         }
         .foregroundStyle(Theme.ink)
         .font(.system(size: 13))
-        .disabled(model.reviewing || model.outcome != nil)
+        .disabled(model.reviewing || model.outcome != nil || updater.showing)
         .overlay {
             if model.reviewing { Dialog { ReviewView() } }
             if let outcome = model.outcome { Dialog { OutcomeView(outcome: outcome) } }
+            if updater.showing { Dialog { UpdateView() } }
         }
         .ignoresSafeArea()
     }
@@ -70,6 +74,7 @@ struct Sidebar: View {
         }
         .padding(.top, 48)
         .frame(maxHeight: .infinity)
+        .overlay(alignment: .topTrailing) { UpdateButton().padding(.top, 1).padding(.trailing, 10) }
         .background(Theme.sidebar)
         .disabled(model.cleaning)
     }

@@ -13,6 +13,7 @@ enum Theme {
     static let onAccent = color(0x2A0E05)
     static let safe = color(0x73D2A6)
     static let danger = color(0xFF8A8A)
+    static let alert = color(0xF2453D)
     static let caution = color(0xEFB756)
 
     static func kind(_ kind: StorageKind) -> Color {

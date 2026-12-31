@@ -86,7 +86,9 @@ to your Applications folder. The first time, macOS says it can't check the app. 
 System Settings > Privacy & Security, scroll down and choose **Open Anyway**.
 
 This warning appears because Clean Storage isn't signed with a paid developer certificate.
-To update, quit the app and replace it with the new download. Your settings are kept.
+
+When there's a new version, a red circle appears on the button at the top of the sidebar.
+Press it and choose **Update**. The old version goes to the Trash, and your settings are kept.
 
 To let it measure every folder, turn on Clean Storage in System Settings > Privacy & Security >
 Full Disk Access, then reopen it. It works without this, but some folders stay hidden and
@@ -97,7 +99,8 @@ count as System data.
 - **System data** is what's left over: memory files, updates, snapshots and folders macOS
   keeps hidden.
 - Clean up only looks in your home folder. Explore can go anywhere on the disk.
-- Nothing leaves your Mac. The app has no account and never goes online.
+- Nothing about your files leaves your Mac, and there's no account. The app only goes online to
+  check GitHub for a new version and download it.
 - Files that are only in iCloud take no space here, and scanning never downloads them.
 - Some apps in Applications need your password to remove. If macOS says no, move them to the
   Trash in Finder.
